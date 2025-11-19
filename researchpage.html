@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-Driven 3D-Printing Ecosystem</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Chosen Palette: Retro Industrial - Rust Orange & Steel Gray -->
+    <!-- Application Structure Plan: The application uses a top-navigation SPA structure with five thematic sections: 'Overview', 'How it Works', 'Key Features', 'Impact Dashboard', and 'Prototype Builder'. This was chosen over a linear report structure because the source material is a *concept*, not a data report. This structure allows users to explore the concept based on their interest: 'What is it?' (Overview), 'How does it work?' (Visual Process Flow), 'What can it do?' (Interactive Feature Tabs), 'Why is it valuable?' (Interactive Dashboard), and 'How do I build it?' (Prototype Builder). This non-linear exploration is better for understanding a complex system. -->
+    <!-- Visualization & Content Choices: 1. Core Concept -> Inform -> Hero Text -> Static -> Clear intro (HTML/Tailwind). 2. System Process -> Organize/Explain -> HTML/Tailwind Diagram -> Static -> Visually breaks down the workflow without SVG/Mermaid (HTML/Tailwind). 3. System Features -> Inform/Explore -> JS Tabbed Interface -> Click to reveal -> Manages complexity by chunking information (JS/HTML). 4. System Benefits -> Compare/Inform -> Interactive Dashboard (KPIs + Charts) -> Dropdown Select -> Quantifies the abstract benefits ('rapid iteration') with tangible, simulated data, making the value proposition clear (Chart.js/JS). 5. Prototype Builder -> Interact/Configure -> Live configurator for MCP setup. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Share+Tech+Mono&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+      :root {
+        --rust-orange: #D97742;
+        --dark-orange: #B85A30;
+        --light-orange: #F4A460;
+        --steel-gray: #4A5859;
+        --dark-gray: #2C3333;
+        --light-gray: #6B7A7A;
+        --metal-gray: #8B9696;
+        --warm-white: #F5F1E8;
+        --rivet-dark: #1A1F1F;
+      }
+
+      body {
+        font-family: 'Oswald', sans-serif;
+        background: linear-gradient(135deg, #2C3333 0%, #3A4242 100%);
+        color: var(--warm-white);
+        letter-spacing: 0.5px;
+      }
+
+      .mono {
+        font-family: 'Courier Prime', monospace;
+      }
+
+      .tech-mono {
+        font-family: 'Share Tech Mono', monospace;
+      }
+
+      /* Industrial grid background */
+      .industrial-bg {
+        background-image:
+          repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(217, 119, 66, 0.03) 2px, rgba(217, 119, 66, 0.03) 4px),
+          repeating-linear-gradient(90deg, transparent, transparent 2px, rgba(217, 119, 66, 0.03) 2px, rgba(217, 119, 66, 0.03) 4px);
+      }
+
+      /* Rivet decoration */
+      .rivet {
+        position: relative;
+      }
+      .rivet::before,
+      .rivet::after {
+        content: '';
+        position: absolute;
+        width: 8px;
+        height: 8px;
+        background: radial-gradient(circle, var(--metal-gray) 0%, var(--rivet-dark) 100%);
+        border-radius: 50%;
+        box-shadow: inset 0 1px 2px rgba(0,0,0,0.5);
+      }
+      .rivet::before {
+        top: 10px;
+        left: 10px;
+      }
+      .rivet::after {
+        top: 10px;
+        right: 10px;
+      }
+
+      .chart-container {
+        position: relative;
+        width: 100%;
+        max-width: 600px;
+        margin-left: auto;
+        margin-right: auto;
+        height: 300px;
+        max-height: 400px;
+      }
+      @media (min-width: 768px) {
+        .chart-container {
+          height: 350px;
+        }
+      }
+
+      .nav-link {
+        @apply px-3 py-2 text-sm font-medium transition-all cursor-pointer;
+        color: var(--metal-gray);
+        border-bottom: 3px solid transparent;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+      }
+      .nav-link:hover {
+        color: var(--light-orange);
+        border-bottom-color: var(--rust-orange);
+      }
+      .nav-link.active {
+        color: var(--rust-orange);
+        border-bottom-color: var(--rust-orange);
+        font-weight: 600;
+      }
+
+      .content-section {
+        @apply w-full pt-16 pb-20;
+        display: none;
+      }
+      .content-section.active {
+        display: block;
+      }
+
+      .feature-tab {
+        @apply px-4 py-3 font-medium text-center cursor-pointer transition-all;
+        background: linear-gradient(135deg, var(--steel-gray) 0%, var(--dark-gray) 100%);
+        color: var(--metal-gray);
+        border: 2px solid var(--light-gray);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        position: relative;
+        overflow: hidden;
+      }
+      .feature-tab::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(217, 119, 66, 0.2), transparent);
+        transition: left 0.5s;
+      }
+      .feature-tab:hover::before {
+        left: 100%;
+      }
+      .feature-tab:hover {
+        color: var(--light-orange);
+        border-color: var(--rust-orange);
+      }
+      .feature-tab.active {
+        background: linear-gradient(135deg, var(--dark-orange) 0%, var(--rust-orange) 100%);
+        color: var(--warm-white);
+        border-color: var(--rust-orange);
+        box-shadow: 0 0 20px rgba(217, 119, 66, 0.4);
+      }
+
+      .feature-panel {
+        display: none;
+      }
+      .feature-panel.active {
+        display: block;
+      }
+
+      .flow-box {
+        background: linear-gradient(135deg, var(--steel-gray) 0%, var(--dark-gray) 100%);
+        border: 2px solid var(--light-gray);
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        @apply rounded-xl p-6 w-full md:w-auto;
+        position: relative;
+      }
+
+      .flow-arrow {
+        @apply text-3xl font-bold my-4 md:my-0 md:mx-6;
+        color: var(--rust-orange);
+        text-shadow: 0 0 10px rgba(217, 119, 66, 0.5);
+      }
+
+      /* Industrial card styling */
+      .industrial-card {
+        background: linear-gradient(135deg, var(--steel-gray) 0%, var(--dark-gray) 100%);
+        border: 2px solid var(--light-gray);
+        position: relative;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+      }
+
+      /* Metal plate effect */
+      .metal-plate {
+        background:
+          linear-gradient(135deg,
+            rgba(139, 150, 150, 0.1) 0%,
+            rgba(74, 88, 89, 0.2) 50%,
+            rgba(44, 51, 51, 0.3) 100%);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.1),
+          0 1px 3px rgba(0, 0, 0, 0.5);
+      }
+
+      /* Glow effect for interactive elements */
+      .orange-glow {
+        box-shadow: 0 0 20px rgba(217, 119, 66, 0.6);
+      }
+
+      /* Toggle switch industrial style */
+      .industrial-toggle {
+        position: relative;
+        width: 60px;
+        height: 30px;
+        background: var(--dark-gray);
+        border: 2px solid var(--light-gray);
+        border-radius: 15px;
+        cursor: pointer;
+        transition: all 0.3s;
+      }
+      .industrial-toggle::after {
+        content: '';
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 20px;
+        height: 20px;
+        background: var(--metal-gray);
+        border-radius: 50%;
+        transition: all 0.3s;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+      }
+      .industrial-toggle.active {
+        background: var(--rust-orange);
+        border-color: var(--dark-orange);
+      }
+      .industrial-toggle.active::after {
+        left: 33px;
+        background: var(--warm-white);
+      }
+
+      /* Progress bar industrial */
+      .progress-bar-industrial {
+        height: 20px;
+        background: var(--dark-gray);
+        border: 2px solid var(--light-gray);
+        position: relative;
+        overflow: hidden;
+      }
+      .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--dark-orange), var(--rust-orange), var(--light-orange));
+        transition: width 0.5s ease;
+        position: relative;
+      }
+      .progress-fill::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: repeating-linear-gradient(
+          45deg,
+          transparent,
+          transparent 10px,
+          rgba(0, 0, 0, 0.1) 10px,
+          rgba(0, 0, 0, 0.1) 20px
+        );
+      }
+
+      /* Button industrial */
+      .btn-industrial {
+        background: linear-gradient(135deg, var(--rust-orange) 0%, var(--dark-orange) 100%);
+        border: 2px solid var(--dark-orange);
+        color: var(--warm-white);
+        padding: 12px 24px;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        font-weight: 600;
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+        transition: all 0.3s;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+      }
+      .btn-industrial:hover {
+        box-shadow: 0 0 20px rgba(217, 119, 66, 0.6);
+        transform: translateY(-2px);
+      }
+      .btn-industrial:active {
+        transform: translateY(0);
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+      }
+    </style>
+</head>
+<body class="industrial-bg">
+
+    <header class="fixed top-0 left-0 right-0 z-50 metal-plate" style="background: linear-gradient(135deg, var(--dark-gray) 0%, var(--steel-gray) 100%); border-bottom: 3px solid var(--rust-orange); box-shadow: 0 4px 6px rgba(0, 0, 0, 0.5);">
+        <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 rivet">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex-shrink-0 flex items-center">
+                    <span class="text-xl font-bold tech-mono" style="color: var(--rust-orange); text-shadow: 0 0 10px rgba(217, 119, 66, 0.5);">
+                        <span style="color: var(--light-orange);">[</span> AI 3D-PRINT <span style="color: var(--light-orange);">]</span>
+                    </span>
+                </div>
+                <div class="hidden sm:ml-6 sm:flex sm:space-x-4">
+                    <a class="nav-link active" data-target="overview-section">Overview</a>
+                    <a class="nav-link" data-target="how-it-works-section">How it Works</a>
+                    <a class="nav-link" data-target="features-section">Key Features</a>
+                    <a class="nav-link" data-target="dashboard-section">Dashboard</a>
+                    <a class="nav-link" data-target="prototype-section">Build Prototype</a>
+                </div>
+                <div class="sm:hidden">
+                    <select id="mobile-nav" class="block w-full rounded-md tech-mono" style="background: var(--dark-gray); color: var(--warm-white); border: 2px solid var(--light-gray);">
+                        <option value="overview-section">Overview</option>
+                        <option value="how-it-works-section">How it Works</option>
+                        <option value="features-section">Key Features</option>
+                        <option value="dashboard-section">Dashboard</option>
+                        <option value="prototype-section">Build Prototype</option>
+                    </select>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="pt-16">
+        
+        <section id="overview-section" class="content-section active">
+            <div class="max-w-4xl mx-auto px-4 py-12 text-center">
+                <h1 class="text-4xl font-bold tracking-tight sm:text-5xl" style="color: var(--rust-orange); text-transform: uppercase; letter-spacing: 2px; text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);">
+                    <span class="tech-mono" style="color: var(--light-orange); font-size: 0.5em;">&gt;&gt;</span>
+                    Rethinking Design
+                    <span class="tech-mono" style="color: var(--light-orange); font-size: 0.5em;">&lt;&lt;</span>
+                </h1>
+                <h2 class="text-2xl mt-4" style="color: var(--metal-gray); letter-spacing: 1px;">
+                    The AI-Driven 3D-Printing Ecosystem
+                </h2>
+                <div class="mt-8 industrial-card rounded-lg p-6 rivet text-left">
+                    <p class="text-lg" style="color: var(--warm-white); line-height: 1.8;">
+                        This initiative develops an <span style="color: var(--light-orange); font-weight: 600;">AI-driven 3D-printing ecosystem</span> in which natural-language prompts and previous design archives automatically generate print-ready models, versioned project repositories, and fully-documented GitHub pages (including README, materials list, and change log) — enabling <span style="color: var(--light-orange); font-weight: 600;">rapid iteration</span>, <span style="color: var(--light-orange); font-weight: 600;">archival of all projects</span>, and seamless linkage between design concept, model output, and maker documentation.
+                    </p>
+                </div>
+                <div class="mt-6 industrial-card rounded-lg p-6 metal-plate">
+                    <p class="text-base mono" style="color: var(--metal-gray); line-height: 1.8;">
+                        <span style="color: var(--rust-orange);">[SYSTEM OVERVIEW]</span><br>
+                        This section provides a high-level overview of the initiative. It describes the core concept: an integrated system where artificial intelligence bridges the gap between a simple text prompt and a fully documented, manufacturable 3D model. Explore the following sections to understand how this system functions, its core components, and the tangible impact it has on design and manufacturing workflows.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <section id="how-it-works-section" class="content-section" style="background: linear-gradient(135deg, #1A1F1F 0%, #2C3333 100%);">
+            <div class="max-w-6xl mx-auto px-4 py-20">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl font-bold" style="color: var(--rust-orange); text-transform: uppercase; letter-spacing: 2px;">
+                        <span class="tech-mono" style="font-size: 0.6em; color: var(--light-orange);">&gt;&gt;</span>
+                        From Concept to Creation
+                        <span class="tech-mono" style="font-size: 0.6em; color: var(--light-orange);">&lt;&lt;</span>
+                    </h2>
+                    <p class="mt-4 text-base mono" style="color: var(--metal-gray);">
+                        <span style="color: var(--rust-orange);">[AUTOMATED WORKFLOW]</span><br>
+                        Understanding the ecosystem's process is key to seeing its value. This section visually breaks down the workflow, from initial user input to the final, automated outputs. Follow the flow to see how the AI engine acts as the central hub, interpreting needs and generating all necessary assets simultaneously.
+                    </p>
+                </div>
+                
+                <div class="flex flex-col md:flex-row justify-center items-center md:items-stretch">
+                    
+                    <div class="flow-box text-center rivet">
+                        <h3 class="text-lg font-semibold mb-3 tech-mono" style="color: var(--rust-orange);">[1] USER INPUT</h3>
+                        <div class="space-y-3 text-left">
+                            <div class="metal-plate p-3 rounded-lg" style="border: 1px solid var(--light-gray);">
+                                <span class="font-medium mono" style="color: var(--light-orange);">Natural Language Prompt</span>
+                                <p class="text-sm mono" style="color: var(--metal-gray);">e.g., "Create a phone stand with a 15-degree angle"</p>
+                            </div>
+                            <div class="metal-plate p-3 rounded-lg" style="border: 1px solid var(--light-gray);">
+                                <span class="font-medium mono" style="color: var(--light-orange);">Design Archives</span>
+                                <p class="text-sm mono" style="color: var(--metal-gray);">e.g., "Use styles from 'Project Cygnus'"</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-center flow-arrow transform rotate-90 md:rotate-0">
+                        <span>&rarr;</span>
+                    </div>
+
+                    <div class="flow-box flex flex-col items-center justify-center text-center rivet orange-glow" style="background: linear-gradient(135deg, var(--dark-orange) 0%, var(--rust-orange) 100%); border-color: var(--rust-orange);">
+                        <h3 class="text-lg font-semibold mb-3 tech-mono" style="color: var(--warm-white);">[2] AI ENGINE</h3>
+                        <p class="mono" style="color: var(--warm-white);">The AI analyzes prompts, queries archives, and generates all linked outputs in parallel.</p>
+                        <div class="text-4xl mt-4">⚙️</div>
+                    </div>
+
+                    <div class="flex items-center justify-center flow-arrow transform rotate-90 md:rotate-0">
+                        <span>&rarr;</span>
+                    </div>
+
+                    <div class="flow-box rivet">
+                        <h3 class="text-lg font-semibold mb-3 text-center tech-mono" style="color: var(--rust-orange);">[3] OUTPUTS</h3>
+                        <div class="space-y-3">
+                            <div class="metal-plate p-3 rounded-lg" style="border: 2px solid var(--light-orange);">
+                                <span class="font-medium mono" style="color: var(--light-orange);">Print-Ready 3D Model</span>
+                                <p class="text-sm mono" style="color: var(--metal-gray);">Optimized .STL or .3MF file.</p>
+                            </div>
+                            <div class="metal-plate p-3 rounded-lg" style="border: 2px solid var(--light-orange);">
+                                <span class="font-medium mono" style="color: var(--light-orange);">Versioned Repository</span>
+                                <p class="text-sm mono" style="color: var(--metal-gray);">Git repository with all design versions.</p>
+                            </div>
+                            <div class="metal-plate p-3 rounded-lg" style="border: 2px solid var(--light-orange);">
+                                <span class="font-medium mono" style="color: var(--light-orange);">Full Documentation</span>
+                                <p class="text-sm mono" style="color: var(--metal-gray);">README, materials list, and change log.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="features-section" class="content-section">
+            <div class="max-w-5xl mx-auto px-4 py-20">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl font-bold" style="color: var(--rust-orange); text-transform: uppercase; letter-spacing: 2px;">
+                        <span class="tech-mono" style="font-size: 0.6em; color: var(--light-orange);">&gt;&gt;</span>
+                        Core Components
+                        <span class="tech-mono" style="font-size: 0.6em; color: var(--light-orange);">&lt;&lt;</span>
+                    </h2>
+                    <p class="mt-4 text-base mono" style="color: var(--metal-gray);">
+                        <span style="color: var(--rust-orange);">[SYSTEM MODULES]</span><br>
+                        The ecosystem is built on three powerful, automated pillars. This section allows you to explore each feature individually. Click on a feature below to learn more about its function and benefits that create a seamless design-to-documentation pipeline.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8" role="tablist">
+                    <button class="feature-tab active" data-target="panel-1" role="tab">
+                        AI Model Generation
+                    </button>
+                    <button class="feature-tab" data-target="panel-2" role="tab">
+                        Automated Documentation
+                    </button>
+                    <button class="feature-tab" data-target="panel-3" role="tab">
+                        Project Versioning & Archival
+                    </button>
+                </div>
+
+                <div class="industrial-card rounded-lg p-8 rivet">
+                    <div id="panel-1" class="feature-panel active" role="tabpanel">
+                        <h3 class="text-2xl font-semibold mb-4 tech-mono" style="color: var(--rust-orange);">[AI MODEL GENERATION]</h3>
+                        <p class="text-base" style="color: var(--warm-white); line-height: 1.8;">
+                            The core of the system lies in its ability to translate abstract natural language commands into concrete, print-ready 3D models. By referencing a vast library of previous design archives, the AI doesn't just create models from scratch; it learns from past iterations, successes, and failures.
+                        </p>
+                        <ul class="mt-4 space-y-2 mono" style="color: var(--metal-gray);">
+                            <li><span style="color: var(--light-orange);">▸</span> <strong style="color: var(--warm-white);">Rapid Prototyping:</strong> Generate a viable model in minutes, not days.</li>
+                            <li><span style="color: var(--light-orange);">▸</span> <strong style="color: var(--warm-white);">Design Context:</strong> AI understands constraints from previous projects, ensuring new designs fit within an existing family of parts.</li>
+                            <li><span style="color: var(--light-orange);">▸</span> <strong style="color: var(--warm-white);">Optimized Output:</strong> Models are automatically generated to be print-ready, reducing the need for manual mesh repair or slicing adjustments.</li>
+                        </ul>
+                    </div>
+                    <div id="panel-2" class="feature-panel" role="tabpanel">
+                        <h3 class="text-2xl font-semibold mb-4 tech-mono" style="color: var(--rust-orange);">[AUTOMATED DOCUMENTATION]</h3>
+                        <p class="text-base" style="color: var(--warm-white); line-height: 1.8;">
+                            A major bottleneck in any design process is documentation. This ecosystem eliminates that completely. As the AI generates the model, it simultaneously creates a fully-documented GitHub page for the project.
+                        </p>
+                         <ul class="mt-4 space-y-2 mono" style="color: var(--metal-gray);">
+                            <li><span style="color: var(--light-orange);">▸</span> <strong style="color: var(--warm-white);">README.md:</strong> Automatically generated based on the initial prompt and design choices.</li>
+                            <li><span style="color: var(--light-orange);">▸</span> <strong style="color: var(--warm-white);">Materials List:</strong> Suggests materials based on model requirements and past project data.</li>
+                            <li><span style="color: var(--light-orange);">▸</span> <strong style="color: var(--warm-white);">Change Log:</strong> Every time a design is iterated ("make it 20% larger"), the change is automatically documented in a log.</li>
+                        </ul>
+                    </div>
+                    <div id="panel-3" class="feature-panel" role="tabpanel">
+                        <h3 class="text-2xl font-semibold mb-4 tech-mono" style="color: var(--rust-orange);">[PROJECT VERSIONING & ARCHIVAL]</h3>
+                        <p class="text-base" style="color: var(--warm-white); line-height: 1.8;">
+                            The system ensures that no idea is ever lost and every iteration is traceable. By integrating with Git, it provides a robust, automated version control system for 3D models, which is traditionally difficult to manage.
+                        </p>
+                         <ul class="mt-4 space-y-2 mono" style="color: var(--metal-gray);">
+                            <li><span style="color: var(--light-orange);">▸</span> <strong style="color: var(--warm-white);">Seamless Archival:</strong> Every generated project is saved and indexed, making it searchable via natural language.</li>
+                            <li><span style="color: var(--light-orange);">▸</span> <strong style="color: var(--warm-white);">Version Control:</strong> Easily roll back to previous versions or fork a new design from an old one.</li>
+                            <li><span style="color: var(--light-orange);">▸</span> <strong style="color: var(--warm-white);">Knowledge Re-use:</strong> The entire organization's design history becomes an active, queryable database for the AI to learn from.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="dashboard-section" class="content-section" style="background: linear-gradient(135deg, #1A1F1F 0%, #2C3333 100%);">
+            <div class="max-w-7xl mx-auto px-4 py-20">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl font-bold" style="color: var(--rust-orange); text-transform: uppercase; letter-spacing: 2px;">
+                        <span class="tech-mono" style="font-size: 0.6em; color: var(--light-orange);">&gt;&gt;</span>
+                        Impact Metrics
+                        <span class="tech-mono" style="font-size: 0.6em; color: var(--light-orange);">&lt;&lt;</span>
+                    </h2>
+                    <p class="mt-4 text-base mono" style="color: var(--metal-gray);">
+                        <span style="color: var(--rust-orange);">[PERFORMANCE DASHBOARD]</span><br>
+                        This interactive dashboard demonstrates the tangible benefits of the AI-driven ecosystem using simulated data from pilot projects. It translates the conceptual advantages—like 'rapid iteration'—into measurable metrics. Use the selector to see how different projects benefit.
+                    </p>
+                </div>
+
+                <div class="max-w-md mx-auto mb-12">
+                    <label for="project-selector" class="block text-sm font-medium mono mb-2" style="color: var(--rust-orange);">SELECT PILOT PROJECT:</label>
+                    <select id="project-selector" class="block w-full rounded-md text-lg p-3 tech-mono" style="background: var(--dark-gray); color: var(--warm-white); border: 2px solid var(--light-gray);">
+                        <option value="projectA">Project A: Simple Enclosure</option>
+                        <option value="projectB">Project B: Complex Robotic Arm</option>
+                    </select>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12 text-center">
+                    <div class="industrial-card rounded-lg p-6 rivet">
+                        <h3 class="text-sm font-medium mono uppercase tracking-wide" style="color: var(--metal-gray);">Iteration Speedup</h3>
+                        <span id="kpi-speedup" class="text-4xl font-bold tech-mono block mt-2" style="color: var(--light-orange); text-shadow: 0 0 10px rgba(244, 164, 96, 0.5);"></span>
+                        <p class="text-sm mt-1 mono" style="color: var(--metal-gray);">vs. Traditional CAD</p>
+                    </div>
+                    <div class="industrial-card rounded-lg p-6 rivet">
+                        <h3 class="text-sm font-medium mono uppercase tracking-wide" style="color: var(--metal-gray);">Documentation Time</h3>
+                        <span id="kpi-docs" class="text-4xl font-bold tech-mono block mt-2" style="color: var(--rust-orange); text-shadow: 0 0 10px rgba(217, 119, 66, 0.5);"></span>
+                        <p class="text-sm mt-1 mono" style="color: var(--metal-gray);">Total developer hours</p>
+                    </div>
+                    <div class="industrial-card rounded-lg p-6 rivet">
+                        <h3 class="text-sm font-medium mono uppercase tracking-wide" style="color: var(--metal-gray);">Design Re-use</h3>
+                        <span id="kpi-reuse" class="text-4xl font-bold tech-mono block mt-2" style="color: var(--light-orange); text-shadow: 0 0 10px rgba(244, 164, 96, 0.5);"></span>
+                        <p class="text-sm mt-1 mono" style="color: var(--metal-gray);">% of model from archive</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div class="industrial-card rounded-lg p-6 rivet">
+                        <h3 class="text-xl font-semibold text-center mb-4 tech-mono" style="color: var(--rust-orange);">DESIGN ITERATION SPEED (HOURS)</h3>
+                        <div class="chart-container">
+                            <canvas id="iterationChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="industrial-card rounded-lg p-6 rivet">
+                        <h3 class="text-xl font-semibold text-center mb-4 tech-mono" style="color: var(--rust-orange);">TIME ALLOCATION: TRADITIONAL vs. AI</h3>
+                        <div class="chart-container">
+                            <canvas id="timeChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <section id="prototype-section" class="content-section">
+            <div class="max-w-7xl mx-auto px-4 py-20">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl font-bold" style="color: var(--rust-orange); text-transform: uppercase; letter-spacing: 2px;">
+                        <span class="tech-mono" style="font-size: 0.6em; color: var(--light-orange);">&gt;&gt;</span>
+                        Build Your Prototype
+                        <span class="tech-mono" style="font-size: 0.6em; color: var(--light-orange);">&lt;&lt;</span>
+                    </h2>
+                    <p class="mt-4 text-base mono" style="color: var(--metal-gray);">
+                        <span style="color: var(--rust-orange);">[SYSTEM CONFIGURATION]</span><br>
+                        Configure your MCP servers, simulate workflows, and generate deployment configurations for your own AI-driven 3D printing ecosystem.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
+
+                    <!-- MCP Server Configuration -->
+                    <div class="industrial-card rounded-lg p-6 rivet">
+                        <h3 class="text-xl font-semibold mb-4 tech-mono" style="color: var(--rust-orange);">[MCP SERVER SETUP]</h3>
+
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm mono mb-2" style="color: var(--metal-gray);">
+                                    <span style="color: var(--light-orange);">▸</span> OpenSCAD Generator (J Hacksman)
+                                </label>
+                                <div class="flex items-center justify-between metal-plate p-3 rounded">
+                                    <span class="tech-mono text-sm" style="color: var(--warm-white);">Status:</span>
+                                    <div class="industrial-toggle" id="toggle-openscad" onclick="toggleMCP('openscad')"></div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm mono mb-2" style="color: var(--metal-gray);">
+                                    <span style="color: var(--light-orange);">▸</span> Validation Server (trikos529)
+                                </label>
+                                <div class="flex items-center justify-between metal-plate p-3 rounded">
+                                    <span class="tech-mono text-sm" style="color: var(--warm-white);">Status:</span>
+                                    <div class="industrial-toggle" id="toggle-validation" onclick="toggleMCP('validation')"></div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm mono mb-2" style="color: var(--metal-gray);">
+                                    <span style="color: var(--light-orange);">▸</span> Semantic Memory
+                                </label>
+                                <div class="flex items-center justify-between metal-plate p-3 rounded">
+                                    <span class="tech-mono text-sm" style="color: var(--warm-white);">Status:</span>
+                                    <div class="industrial-toggle" id="toggle-memory" onclick="toggleMCP('memory')"></div>
+                                </div>
+                            </div>
+
+                            <div class="mt-6">
+                                <button class="btn-industrial w-full" onclick="generateConfig()">
+                                    GENERATE CONFIG FILE
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Workflow Simulator -->
+                    <div class="industrial-card rounded-lg p-6 rivet">
+                        <h3 class="text-xl font-semibold mb-4 tech-mono" style="color: var(--rust-orange);">[WORKFLOW SIMULATOR]</h3>
+
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm mono mb-2" style="color: var(--light-orange);">Enter Test Prompt:</label>
+                                <textarea id="test-prompt" class="w-full p-3 rounded tech-mono text-sm" rows="3" style="background: var(--dark-gray); color: var(--warm-white); border: 2px solid var(--light-gray);" placeholder='e.g., "Create a phone stand with 15-degree angle"'></textarea>
+                            </div>
+
+                            <button class="btn-industrial w-full" onclick="runSimulation()">
+                                RUN SIMULATION
+                            </button>
+
+                            <div id="simulation-output" class="mt-4 hidden">
+                                <div class="text-xs mono mb-2" style="color: var(--rust-orange);">[SIMULATION OUTPUT]</div>
+                                <div class="metal-plate p-4 rounded space-y-2">
+                                    <div id="sim-step-1" class="flex items-center space-x-2">
+                                        <span class="tech-mono text-xs" style="color: var(--metal-gray);">[1/5]</span>
+                                        <span class="mono text-sm" style="color: var(--warm-white);">Parsing prompt...</span>
+                                        <span class="status-indicator hidden">✓</span>
+                                    </div>
+                                    <div id="sim-step-2" class="flex items-center space-x-2">
+                                        <span class="tech-mono text-xs" style="color: var(--metal-gray);">[2/5]</span>
+                                        <span class="mono text-sm" style="color: var(--warm-white);">Generating 2D views...</span>
+                                        <span class="status-indicator hidden">✓</span>
+                                    </div>
+                                    <div id="sim-step-3" class="flex items-center space-x-2">
+                                        <span class="tech-mono text-xs" style="color: var(--metal-gray);">[3/5]</span>
+                                        <span class="mono text-sm" style="color: var(--warm-white);">MVS reconstruction...</span>
+                                        <span class="status-indicator hidden">✓</span>
+                                    </div>
+                                    <div id="sim-step-4" class="flex items-center space-x-2">
+                                        <span class="tech-mono text-xs" style="color: var(--metal-gray);">[4/5]</span>
+                                        <span class="mono text-sm" style="color: var(--warm-white);">Converting to OpenSCAD...</span>
+                                        <span class="status-indicator hidden">✓</span>
+                                    </div>
+                                    <div id="sim-step-5" class="flex items-center space-x-2">
+                                        <span class="tech-mono text-xs" style="color: var(--metal-gray);">[5/5]</span>
+                                        <span class="mono text-sm" style="color: var(--warm-white);">Generating documentation...</span>
+                                        <span class="status-indicator hidden">✓</span>
+                                    </div>
+                                </div>
+                                <div class="progress-bar-industrial mt-4">
+                                    <div class="progress-fill" id="progress-fill" style="width: 0%;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Code Output Section -->
+                <div class="industrial-card rounded-lg p-6 rivet">
+                    <h3 class="text-xl font-semibold mb-4 tech-mono" style="color: var(--rust-orange);">[GENERATED CONFIGURATION]</h3>
+                    <div id="config-output" class="hidden">
+                        <pre class="tech-mono text-xs p-4 rounded overflow-x-auto" style="background: var(--rivet-dark); color: var(--light-orange); border: 1px solid var(--light-gray);"><code id="config-code">{
+  "mcpServers": {
+    "openscad-generator": {
+      "command": "npx",
+      "args": ["-y", "@jhacksman/openscad-mcp-server"]
+    },
+    "openscad-validator": {
+      "command": "npx",
+      "args": ["-y", "@trikos529/openscad-mcp"]
+    },
+    "semantic-memory": {
+      "command": "npx",
+      "args": ["-y", "semantic-memory-mcp"]
+    }
+  }
+}</code></pre>
+                        <button class="btn-industrial mt-4" onclick="copyConfig()">
+                            COPY TO CLIPBOARD
+                        </button>
+                    </div>
+                    <div id="config-placeholder" class="text-center mono py-12" style="color: var(--metal-gray);">
+                        Configure MCP servers above and click "GENERATE CONFIG FILE"
+                    </div>
+                </div>
+
+                <!-- System Architecture Interactive -->
+                <div class="mt-12 industrial-card rounded-lg p-6 rivet">
+                    <h3 class="text-xl font-semibold mb-6 text-center tech-mono" style="color: var(--rust-orange);">[SYSTEM ARCHITECTURE]</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                        <div class="arch-layer" onmouseenter="highlightLayer('input')" onmouseleave="unhighlightLayer()">
+                            <div class="metal-plate p-4 rounded text-center cursor-pointer transition-all" id="layer-input">
+                                <div class="text-2xl mb-2">📝</div>
+                                <div class="tech-mono text-sm" style="color: var(--warm-white);">INPUT LAYER</div>
+                                <div class="mono text-xs mt-2" style="color: var(--metal-gray);">Prompts & Archives</div>
+                            </div>
+                        </div>
+                        <div class="arch-layer" onmouseenter="highlightLayer('ai')" onmouseleave="unhighlightLayer()">
+                            <div class="metal-plate p-4 rounded text-center cursor-pointer transition-all" id="layer-ai">
+                                <div class="text-2xl mb-2">🤖</div>
+                                <div class="tech-mono text-sm" style="color: var(--warm-white);">AI LAYER</div>
+                                <div class="mono text-xs mt-2" style="color: var(--metal-gray);">MCP Servers</div>
+                            </div>
+                        </div>
+                        <div class="arch-layer" onmouseenter="highlightLayer('infra')" onmouseleave="unhighlightLayer()">
+                            <div class="metal-plate p-4 rounded text-center cursor-pointer transition-all" id="layer-infra">
+                                <div class="text-2xl mb-2">📦</div>
+                                <div class="tech-mono text-sm" style="color: var(--warm-white);">INFRA LAYER</div>
+                                <div class="mono text-xs mt-2" style="color: var(--metal-gray);">PartCAD & Git</div>
+                            </div>
+                        </div>
+                        <div class="arch-layer" onmouseenter="highlightLayer('output')" onmouseleave="unhighlightLayer()">
+                            <div class="metal-plate p-4 rounded text-center cursor-pointer transition-all" id="layer-output">
+                                <div class="text-2xl mb-2">🚀</div>
+                                <div class="tech-mono text-sm" style="color: var(--warm-white);">OUTPUT LAYER</div>
+                                <div class="mono text-xs mt-2" style="color: var(--metal-gray);">CI/CD & Docs</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="layer-description" class="mt-6 metal-plate p-4 rounded hidden">
+                        <p class="mono text-sm" style="color: var(--warm-white);"></p>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            const navLinks = document.querySelectorAll('.nav-link');
+            const mobileNav = document.getElementById('mobile-nav');
+            const sections = document.querySelectorAll('.content-section');
+
+            function setActiveSection(targetId) {
+                sections.forEach(section => {
+                    section.classList.toggle('active', section.id === targetId);
+                });
+                navLinks.forEach(link => {
+                    link.classList.toggle('active', link.dataset.target === targetId);
+                });
+                if (mobileNav.value !== targetId) {
+                    mobileNav.value = targetId;
+                }
+            }
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const targetId = e.currentTarget.dataset.target;
+                    setActiveSection(targetId);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                });
+            });
+
+            mobileNav.addEventListener('change', (e) => {
+                setActiveSection(e.target.value);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+
+            const tabs = document.querySelectorAll('.feature-tab');
+            const panels = document.querySelectorAll('.feature-panel');
+
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const target = tab.dataset.target;
+
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+
+                    panels.forEach(panel => {
+                        panel.classList.toggle('active', panel.id === target);
+                    });
+                });
+            });
+
+            const projectData = {
+                projectA: {
+                    kpiSpeedup: '12x',
+                    kpiDocs: '0.1h',
+                    kpiReuse: '45%',
+                    iteration: {
+                        labels: ['V1', 'V2', 'V3', 'V4'],
+                        traditional: [8, 12, 10, 6],
+                        ai: [0.5, 0.8, 0.7, 0.5]
+                    },
+                    time: {
+                        labels: ['Designing', 'Documenting', 'Archiving', 'Searching'],
+                        traditional: [60, 25, 10, 5],
+                        ai: [80, 5, 5, 10]
+                    }
+                },
+                projectB: {
+                    kpiSpeedup: '8x',
+                    kpiDocs: '0.5h',
+                    kpiReuse: '72%',
+                    iteration: {
+                        labels: ['V1', 'V2', 'V3', 'V4'],
+                        traditional: [40, 60, 55, 30],
+                        ai: [5, 8, 7, 4]
+                    },
+                    time: {
+                        labels: ['Designing', 'Documenting', 'Archiving', 'Searching'],
+                        traditional: [50, 30, 10, 10],
+                        ai: [75, 5, 5, 15]
+                    }
+                }
+            };
+
+            const kpiSpeedupEl = document.getElementById('kpi-speedup');
+            const kpiDocsEl = document.getElementById('kpi-docs');
+            const kpiReuseEl = document.getElementById('kpi-reuse');
+            const projectSelector = document.getElementById('project-selector');
+
+            let iterationChartInstance = null;
+            let timeChartInstance = null;
+
+            function initCharts() {
+                const iterationCtx = document.getElementById('iterationChart').getContext('2d');
+                iterationChartInstance = new Chart(iterationCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: [],
+                        datasets: [
+                            {
+                                label: 'Traditional (Hours)',
+                                data: [],
+                                backgroundColor: 'rgba(107, 122, 122, 0.8)',
+                                borderColor: 'rgba(74, 88, 89, 1)',
+                                borderWidth: 2
+                            },
+                            {
+                                label: 'AI Ecosystem (Hours)',
+                                data: [],
+                                backgroundColor: 'rgba(217, 119, 66, 0.8)',
+                                borderColor: 'rgba(184, 90, 48, 1)',
+                                borderWidth: 2
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                title: {
+                                    display: true,
+                                    text: 'Hours',
+                                    color: '#F5F1E8',
+                                    font: { family: 'Share Tech Mono', size: 12 }
+                                },
+                                ticks: { color: '#8B9696' },
+                                grid: { color: 'rgba(107, 122, 122, 0.2)' }
+                            },
+                            x: {
+                                title: {
+                                    display: true,
+                                    text: 'Design Iteration',
+                                    color: '#F5F1E8',
+                                    font: { family: 'Share Tech Mono', size: 12 }
+                                },
+                                ticks: { color: '#8B9696' },
+                                grid: { color: 'rgba(107, 122, 122, 0.2)' }
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                labels: {
+                                    color: '#F5F1E8',
+                                    font: { family: 'Courier Prime', size: 11 }
+                                }
+                            }
+                        }
+                    }
+                });
+
+                const timeCtx = document.getElementById('timeChart').getContext('2d');
+                timeChartInstance = new Chart(timeCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: [],
+                        datasets: [
+                            {
+                                label: 'Traditional Workflow',
+                                data: [],
+                                backgroundColor: ['#6B7A7A', '#8B9696', '#4A5859', '#2C3333'],
+                            },
+                            {
+                                label: 'AI Workflow',
+                                data: [],
+                                backgroundColor: ['#D97742', '#F4A460', '#B85A30', '#D97742'],
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    color: '#F5F1E8',
+                                    font: { family: 'Courier Prime', size: 11 }
+                                }
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        let label = context.dataset.label || '';
+                                        if (label) {
+                                            label += ': ';
+                                        }
+                                        if (context.parsed !== null) {
+                                            label += context.parsed + '%';
+                                        }
+                                        return label;
+                                    }
+                                },
+                                backgroundColor: 'rgba(44, 51, 51, 0.9)',
+                                titleColor: '#F4A460',
+                                bodyColor: '#F5F1E8',
+                                borderColor: '#D97742',
+                                borderWidth: 1
+                            }
+                        }
+                    }
+                });
+            }
+
+            function updateDashboard(projectName) {
+                const data = projectData[projectName];
+
+                kpiSpeedupEl.textContent = data.kpiSpeedup;
+                kpiDocsEl.textContent = data.kpiDocs;
+                kpiReuseEl.textContent = data.kpiReuse;
+                
+                iterationChartInstance.data.labels = data.iteration.labels;
+                iterationChartInstance.data.datasets[0].data = data.iteration.traditional;
+                iterationChartInstance.data.datasets[1].data = data.iteration.ai;
+                iterationChartInstance.update();
+
+                timeChartInstance.data.labels = data.time.labels;
+                timeChartInstance.data.datasets[0].data = data.time.traditional;
+                timeChartInstance.data.datasets[1].data = data.time.ai;
+                timeChartInstance.update();
+            }
+
+            initCharts();
+            updateDashboard('projectA');
+            projectSelector.addEventListener('change', (e) => {
+                updateDashboard(e.target.value);
+            });
+
+            setActiveSection('overview-section');
+
+            // Prototype Builder Functions
+            window.mcpState = {
+                openscad: false,
+                validation: false,
+                memory: false
+            };
+
+            window.toggleMCP = function(server) {
+                window.mcpState[server] = !window.mcpState[server];
+                const toggle = document.getElementById(`toggle-${server}`);
+                if (window.mcpState[server]) {
+                    toggle.classList.add('active');
+                } else {
+                    toggle.classList.remove('active');
+                }
+            };
+
+            window.generateConfig = function() {
+                const enabledServers = {};
+
+                if (window.mcpState.openscad) {
+                    enabledServers['openscad-generator'] = {
+                        command: 'npx',
+                        args: ['-y', '@jhacksman/openscad-mcp-server']
+                    };
+                }
+
+                if (window.mcpState.validation) {
+                    enabledServers['openscad-validator'] = {
+                        command: 'npx',
+                        args: ['-y', '@trikos529/openscad-mcp']
+                    };
+                }
+
+                if (window.mcpState.memory) {
+                    enabledServers['semantic-memory'] = {
+                        command: 'npx',
+                        args: ['-y', 'semantic-memory-mcp']
+                    };
+                }
+
+                const config = {
+                    mcpServers: enabledServers
+                };
+
+                document.getElementById('config-code').textContent = JSON.stringify(config, null, 2);
+                document.getElementById('config-output').classList.remove('hidden');
+                document.getElementById('config-placeholder').classList.add('hidden');
+            };
+
+            window.copyConfig = function() {
+                const code = document.getElementById('config-code').textContent;
+                navigator.clipboard.writeText(code).then(() => {
+                    alert('Configuration copied to clipboard!');
+                });
+            };
+
+            window.runSimulation = function() {
+                const prompt = document.getElementById('test-prompt').value;
+                if (!prompt) {
+                    alert('Please enter a test prompt first!');
+                    return;
+                }
+
+                const output = document.getElementById('simulation-output');
+                output.classList.remove('hidden');
+
+                // Reset all steps
+                for (let i = 1; i <= 5; i++) {
+                    const step = document.getElementById(`sim-step-${i}`);
+                    const indicator = step.querySelector('.status-indicator');
+                    indicator.classList.add('hidden');
+                    indicator.style.color = 'var(--light-orange)';
+                }
+
+                const progressFill = document.getElementById('progress-fill');
+                progressFill.style.width = '0%';
+
+                // Animate steps
+                const delays = [500, 1500, 2500, 3500, 4500];
+                delays.forEach((delay, index) => {
+                    setTimeout(() => {
+                        const step = document.getElementById(`sim-step-${index + 1}`);
+                        const indicator = step.querySelector('.status-indicator');
+                        indicator.classList.remove('hidden');
+                        progressFill.style.width = `${((index + 1) / 5) * 100}%`;
+                    }, delay);
+                });
+            };
+
+            window.highlightLayer = function(layer) {
+                const descriptions = {
+                    input: 'INPUT LAYER: Receives natural language prompts and queries design archives for context and historical patterns.',
+                    ai: 'AI LAYER: MCP servers process prompts, generate 2D views, perform MVS reconstruction, and convert to parametric OpenSCAD code.',
+                    infra: 'INFRASTRUCTURE LAYER: PartCAD manages packages and dependencies, Git provides version control and semantic diffing.',
+                    output: 'OUTPUT LAYER: CI/CD pipelines generate STL files, render documentation, and deploy to GitHub Pages with full traceability.'
+                };
+
+                const layerEl = document.getElementById(`layer-${layer}`);
+                layerEl.style.borderColor = 'var(--rust-orange)';
+                layerEl.style.boxShadow = '0 0 20px rgba(217, 119, 66, 0.6)';
+
+                const desc = document.getElementById('layer-description');
+                desc.querySelector('p').textContent = descriptions[layer];
+                desc.classList.remove('hidden');
+            };
+
+            window.unhighlightLayer = function() {
+                ['input', 'ai', 'infra', 'output'].forEach(layer => {
+                    const layerEl = document.getElementById(`layer-${layer}`);
+                    layerEl.style.borderColor = '';
+                    layerEl.style.boxShadow = '';
+                });
+
+                const desc = document.getElementById('layer-description');
+                desc.classList.add('hidden');
+            };
+        });
+    </script>
+</body>
+</html>
